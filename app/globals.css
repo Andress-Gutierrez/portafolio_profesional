@@ -149,4 +149,16 @@ body {
   .animate-fade-in {
     animation: none;
   }
+
+  /* Parpadeo del cursor de Typed.js: su estilo se inyecta después del nuestro. */
+  .typed-cursor {
+    animation: none !important;
+  }
+
+  /* Animaciones de entrada/salida de los componentes Radix (dropdown, etc.) */
+  [data-state="open"],
+  [data-state="closed"] {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }
