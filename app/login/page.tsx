@@ -18,9 +18,9 @@ export default async function LoginPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
-      <div className="w-full max-w-sm rounded-xl border border-gray-400 p-8">
+      <div className="w-full max-w-sm rounded-xl border border-gray-300 dark:border-gray-400 p-8">
         <h1 className="mb-1 text-xl font-bold">Private dashboard</h1>
-        <p className="mb-6 text-sm text-gray-400">
+        <p className="mb-6 text-sm text-gray-600 dark:text-gray-400">
           Sign in to view portfolio metrics.
         </p>
 

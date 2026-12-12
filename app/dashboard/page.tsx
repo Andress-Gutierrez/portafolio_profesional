@@ -14,16 +14,16 @@ function StatCard({
   sessions: number;
 }) {
   return (
-    <div className="rounded-xl border border-gray-400 p-6">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="rounded-xl border border-gray-300 dark:border-gray-400 p-6">
+      <p className="text-sm text-gray-600 dark:text-gray-400">{label}</p>
       <div className="mt-3 flex gap-8">
         <div>
           <p className="text-3xl font-bold">{views}</p>
-          <p className="text-xs text-gray-400">views</p>
+          <p className="text-xs text-gray-600 dark:text-gray-400">views</p>
         </div>
         <div>
           <p className="text-3xl font-bold">{sessions}</p>
-          <p className="text-xs text-gray-400">sessions</p>
+          <p className="text-xs text-gray-600 dark:text-gray-400">sessions</p>
         </div>
       </div>
     </div>
@@ -80,12 +80,12 @@ export default async function DashboardPage() {
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Portfolio metrics</h1>
-          <p className="text-sm text-gray-400">{user.email} · America/Bogota</p>
+          <p className="text-sm text-gray-600 dark:text-gray-400">{user.email} · America/Bogota</p>
         </div>
         <form action="/auth/signout" method="post">
           <button
             type="submit"
-            className="rounded-md border border-gray-500 px-4 py-2 text-sm transition-colors hover:bg-slate-800"
+            className="rounded-md border border-gray-500 px-4 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             Sign out
           </button>
@@ -108,10 +108,10 @@ export default async function DashboardPage() {
       <section className="mt-8">
         <h2 className="mb-3 text-lg font-semibold">Last 7 days</h2>
         {daily.length === 0 ? (
-          <p className="text-sm text-gray-400">No data yet.</p>
+          <p className="text-sm text-gray-600 dark:text-gray-400">No data yet.</p>
         ) : (
           <table className="w-full text-left text-sm">
-            <thead className="text-gray-400">
+            <thead className="text-gray-600 dark:text-gray-400">
               <tr className="border-b border-gray-700">
                 <th className="py-2">Day</th>
                 <th className="py-2 text-right">Views</th>
