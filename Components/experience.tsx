@@ -29,7 +29,7 @@ const Experience = () => {
               className={spanCompleto ? "md:col-span-2" : ""}
               delay={index * 80}
             >
-              <div className="h-full p-6 rounded-xl border border-gray-400 transition-all duration-300 transform hover:scale-105">
+              <div className="h-full p-6 rounded-xl border border-gray-300 dark:border-gray-400 transition-all duration-300 transform hover:scale-105">
                 <h3 className="text-center text-xl">{data.title}</h3>
                 <div className="grid md:grid-cols-2 gap-4">
                   {data.experience.map((item) => (
@@ -38,7 +38,7 @@ const Experience = () => {
                         <BadgeCheck />
                         {item.name}
                       </p>
-                      <p className="text-gray-400 mb-2">
+                      <p className="text-gray-600 dark:text-gray-400 mb-2">
                         {getLevelLabel(item.value)}
                       </p>
                       <Progress value={item.value} className="w-[60%]" />

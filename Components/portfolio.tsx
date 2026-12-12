@@ -12,15 +12,15 @@ const Portfolio = () => {
   const getCategoryColor = (category: string) => {
     switch (category) {
       case "development":
-        return "bg-blue-500";
+        return "bg-blue-700";
       case "data-analyst":
-        return "bg-purple-500";
+        return "bg-purple-700";
       case "ai":
-        return "bg-cyan-500";
+        return "bg-cyan-700";
       case "other":
-        return "bg-orange-500";
+        return "bg-orange-700";
       default:
-        return "bg-green-500";
+        return "bg-green-700";
     }
   };
 
@@ -66,7 +66,7 @@ const Portfolio = () => {
       </div>
 
       {/* Contador */}
-      <div className="text-center text-sm text-gray-500 mb-4">
+      <div className="text-center text-sm text-gray-500 dark:text-gray-400 mb-4">
         Showing {filteredProjects.length} of {dataPortfolio.length} projects
       </div>
 
@@ -150,7 +150,7 @@ const Portfolio = () => {
       {/* Mensaje si no hay proyectos */}
       {filteredProjects.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-gray-500">No projects found in this category</p>
+          <p className="text-gray-500 dark:text-gray-400">No projects found in this category</p>
         </div>
       )}
     </div>

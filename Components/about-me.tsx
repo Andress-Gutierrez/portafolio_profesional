@@ -53,7 +53,7 @@ const AboutMe = () => {
             Software Developer & Data Analyst
           </h4>
 
-          <div className="my-1 text-gray-400 text-justify hyphens-auto space-y-3">
+          <div className="my-1 text-gray-600 dark:text-gray-400 text-justify hyphens-auto space-y-3">
             <p>
               I am an Electronics Engineer with experience developing and
               automating software solutions using Java, Python and SQL. I have
@@ -80,10 +80,10 @@ const AboutMe = () => {
           <div className="grid md:grid-cols-2 mt-7 gap-4 ">
             {dataAboutMe.map((data, index) => (
               <Reveal key={data.id} className="h-full" delay={index * 80}>
-                <div className="rounded-xl border-slate-400 border-2 p-6 dark:bg-slate-800 h-full flex flex-col transition-all duration-300 transform hover:scale-105">
+                <div className="rounded-xl border-slate-300 border-2 p-6 dark:border-slate-400 dark:bg-slate-800 h-full flex flex-col transition-all duration-300 transform hover:scale-105">
                   {data.icon}
                   <p className="my-2">{data.name}</p>
-                  <p className="text-gray-400">{data.description}</p>
+                  <p className="text-gray-600 dark:text-gray-400">{data.description}</p>
                 </div>
               </Reveal>
             ))}

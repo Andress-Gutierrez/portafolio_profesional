@@ -47,7 +47,7 @@ const Introduction = () => {
         <h1 className="text-4xl font-bold mb-3">Andrés Peña Gutierrez 👨🏻‍💻</h1>
 
         {/* Texto animado con Typed.js */}
-        <h2 className="text-2xl text-gray-400 min-h-[36px]">
+        <h2 className="text-2xl text-gray-600 dark:text-gray-400 min-h-[36px]">
           <span ref={typedEl}></span>
         </h2>
 

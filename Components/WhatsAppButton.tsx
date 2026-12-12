@@ -18,7 +18,7 @@ export function WhatsAppButton({ phone, message }: WhatsAppButtonProps) {
   return (
     <Button
       onClick={() => window.open(url, "_blank")}
-      className="bg-green-500 hover:bg-green-600 text-white"
+      className="bg-green-700 hover:bg-green-800 text-white"
     >
       <MessageCircle className="mr-2 h-5 w-5" />
       WhatsApp

@@ -42,7 +42,7 @@ export function LoginForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-1">
-        <label htmlFor="email" className="text-sm text-gray-400">
+        <label htmlFor="email" className="text-sm text-gray-600 dark:text-gray-400">
           Email
         </label>
         <input
@@ -57,7 +57,7 @@ export function LoginForm() {
       </div>
 
       <div className="space-y-1">
-        <label htmlFor="password" className="text-sm text-gray-400">
+        <label htmlFor="password" className="text-sm text-gray-600 dark:text-gray-400">
           Password
         </label>
         <input
