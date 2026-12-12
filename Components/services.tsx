@@ -12,7 +12,7 @@ const Services = () => {
       <div className="grid md:grid-cols-2 gap-8 mt-7 items-stretch">
         {dataServices.map((service, index) => (
           <Reveal key={service.id} className="h-full" delay={index * 80}>
-            <div className="rounded-xl border-slate-300 border-2 p-6 dark:border-slate-400 dark:bg-slate-800 h-full flex flex-col transition-all duration-300 transform hover:scale-105">
+            <div className="rounded-xl border-slate-300 border-2 p-6 dark:border-slate-400 dark:bg-slate-800 h-full flex flex-col motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-105">
               {/* título */}
               <h4 className="mb-4 text-xl flex justify-center gap-2 font-semibold">
                 {service.icon}

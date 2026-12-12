@@ -51,7 +51,7 @@ const Navbar = () => {
   return (
     <nav
       className={`fixed z-20 flex flex-col items-center w-full 
-        mt-auto justify-center h-max bottom-20 transition-all duration-300 ${
+        mt-auto justify-center h-max bottom-20 motion-safe:transition-all motion-safe:duration-300 ${
           oculta ? "translate-y-32 opacity-0 pointer-events-none" : "translate-y-0 opacity-100"
         }`}
     >

@@ -74,9 +74,9 @@ const Portfolio = () => {
       <div className="grid md:grid-cols-3 gap-8 mt-12 items-stretch ">
         {filteredProjects.map((data, index) => (
           <Reveal key={data.id} className="h-full" delay={index * 60}>
-            <div className="relative rounded-2xl overflow-hidden shadow-sm transition-all duration-300 transform hover:scale-105 h-full flex flex-col">
+            <div className="relative rounded-2xl overflow-hidden shadow-sm motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-105 h-full flex flex-col">
               {/* Badge de categoría */}
-              <div className="absolute top-4 right-4 z-10 transition-all duration-300 transform hover:scale-105">
+              <div className="absolute top-4 right-4 z-10 motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-105">
               <span
                 className={`${getCategoryColor(data.category)} text-white px-3 py-1 rounded-full text-xs font-semibold uppercase `}
               >
