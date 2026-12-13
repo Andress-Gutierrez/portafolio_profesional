@@ -96,6 +96,10 @@ portafolio_profesional/
 │   │   └── tracker.tsx        # Registro anonimo de vistas (Client Component)
 │   ├── auth/
 │   │   └── login-form.tsx     # Formulario de correo y contrasena
+│   ├── dashboard/
+│   │   ├── back-to-portfolio.tsx  # Enlace flotante de regreso al portafolio
+│   │   ├── database-usage.tsx     # Tarjeta de uso de PostgreSQL (Server Component)
+│   │   └── usage-bar.tsx          # Barra de uso con tooltip accesible
 │   ├── about-me.tsx
 │   ├── contact.tsx
 │   ├── contact-form.tsx
@@ -120,6 +124,8 @@ portafolio_profesional/
 ├── public/
 │   ├── cv/                    # CVs descargables
 │   └── images...              # Imagenes del sitio (incluye profile.webp)
+├── supabase/
+│   └── functions.sql          # DDL versionado de las funciones SQL (se aplica una vez)
 ├── types/
 │   └── globals.d.ts           # Tipos globales (import de CSS)
 ├── .env.example               # Plantilla de variables de entorno (versionada)
@@ -354,6 +360,55 @@ Actualmente el endpoint usa Resend para enviar la informacion del formulario por
 - El backend limita la ingesta a 60 vistas por minuto global y responde `429` al superar el cupo.
 - Por ser una peticion cross-origin con `Content-Type: application/json`, el navegador envia un **preflight `OPTIONS`** (respuesta `204`) antes del `POST` real (`201`). En DevTools se ven dos filas por vista; el `OPTIONS` no escribe datos.
 
+**Dos mecanismos distintos**
+
+| Pieza | Que es | Donde vive | Cuando se ejecuta |
+| --- | --- | --- | --- |
+| `track-visit` | Edge Function (TypeScript) | Supabase -> Edge Functions | Cada visita: el navegador hace `POST` |
+| `get_portfolio_metrics()` | Funcion de **PostgreSQL** | Dentro de la base de datos | Cada carga de `/dashboard` |
+
+- La funcion SQL no necesita despliegue propio: **PostgREST (la Data API) la expone como endpoint** en `POST /rest/v1/rpc/get_portfolio_metrics`. La linea `supabase.rpc("get_portfolio_metrics")` de `app/dashboard/page.tsx` **es** ese `POST`, con el token de la sesion en la cabecera. Es automatico en cada carga o recarga del panel.
+- Lo unico que se aplica a mano, una sola vez, es el **DDL** de la funcion (ver abajo).
+
+**Funciones SQL versionadas**
+
+- La definicion vive en [`supabase/functions.sql`](./supabase/functions.sql). Se aplica pegandola en **Supabase -> SQL Editor -> New query -> Run**. Debe responder `Success. No rows returned`.
+- Es **idempotente**: si se vuelve a ejecutar, no renombra dos veces ni pierde permisos.
+- `get_portfolio_metrics()` es un **envoltorio**: la funcion original se conserva como `get_portfolio_metrics_core()` y la nueva la llama y le añade el bloque `database_usage`. Asi la validacion del UUID del administrador queda byte a byte como estaba.
+- **No** se aplica desde Vercel ni desde el build: eso exigiria una credencial con permisos de DDL en el proyecto y aqui solo se usa la clave publicable (ver "Seguridad del panel").
+- La RPC no se puede probar desde el SQL Editor: valida el UUID desde el token del usuario y el editor corre como `postgres`. La verificacion alli es medir las cifras directamente:
+
+```sql
+select pg_database_size(current_database())           as database_bytes,
+       pg_relation_size('public.portfolio_events')    as tabla_bytes,
+       pg_indexes_size('public.portfolio_events')     as indices_bytes,
+       (select count(*) from public.portfolio_events) as eventos;
+```
+
+**Tarjeta Supabase database**
+
+`get_portfolio_metrics()` devuelve, junto a `total`, `today` y `daily`, un objeto `database_usage`:
+
+| Campo | Contenido |
+| --- | --- |
+| `database_bytes` | Tamano total de la base (`pg_database_size`) |
+| `limit_bytes` | Referencia del plan Free: 500 MB en bytes |
+| `telemetry_table_bytes` | Tamano de `portfolio_events` sin indices |
+| `telemetry_index_bytes` | Tamano de los indices de `portfolio_events` |
+| `event_count` | Filas almacenadas |
+| `oldest_event_at` | Evento mas antiguo en ISO 8601, o `null` si la tabla esta vacia |
+| `measured_at` | Momento de la consulta, en ISO 8601 |
+
+Comportamiento de la tarjeta:
+
+- Barra de 0 a 500 MB con umbrales calculados sobre el porcentaje **real** (sin redondear): verde por debajo del 50 %, amarillo del 50 % al 79 %, rojo desde el 80 %.
+- Texto siempre presente (`11 MB of 500 MB used · 2.2%`) para que se entienda sin distinguir colores. Porcentajes positivos menores a 0.1 % se muestran como `< 0.1%`.
+- Si el uso supera el limite, el relleno se queda al 100 % y el texto muestra el valor real.
+- El detalle exacto (bytes precisos y espacio restante) aparece en un tooltip al pasar el mouse, al enfocar con el teclado y al tocar. La barra expone `role="progressbar"` con `aria-valuenow` y `aria-valuetext`.
+- Fechas visibles en `America/Bogota`. Si no hay eventos, el campo dice **No events yet**.
+- Si el backend todavia no devuelve `database_usage`, la tarjeta muestra **Database usage unavailable** y el resto de metricas sigue funcionando. Por eso el campo es opcional en `lib/telemetry/types.ts`.
+- La etiqueta es *Estimated database usage* porque el panel **Usage** de Supabase es la referencia de cuota; el numero propio puede diferir (incluye WAL y otros objetos).
+
 **Datos almacenados** (tabla `portfolio_events`)
 
 | Campo | Contenido |
@@ -372,12 +427,16 @@ No se guardan nombres, correos, IPs ni parametros de URL.
 - La RPC `get_portfolio_metrics` valida el UUID del administrador y devuelve `401` sin sesion valida.
 - `/dashboard` verifica la sesion **en el servidor** antes de renderizar.
 - El icono de grafico de la barra de navegacion abre `/dashboard`; el enlace es visible, pero sin sesion redirige a `/login`.
+- `/login` y `/dashboard` tienen un enlace flotante **Back to portfolio** que vuelve a `/` conservando la sesion.
+- **Sign out** cierra la sesion y regresa a `/`; volver a entrar a `/dashboard` exige iniciar sesion otra vez.
+- Las claves privadas viven solo en Supabase: en Vercel y en local unicamente la clave publicable.
 
 **Limitaciones conocidas**
 
 - Solo cuenta el **alias de produccion** (`portafolio-profesional-e3ii.vercel.app`). La URL inmutable del deployment (con hash) y los previews no registran vistas.
 - El panel **no se auto-refresca**: hay que recargar la pagina para ver los ultimos numeros.
 - No se miden clics en GitHub, demos o CV, ni profundidad por seccion.
+- La tarjeta de uso necesita que `supabase/functions.sql` se haya aplicado una vez. Mientras no se haga, muestra **Database usage unavailable** y el resto del panel funciona igual.
 
 **Como verificar en produccion**
 
@@ -385,14 +444,17 @@ No se guardan nombres, correos, IPs ni parametros de URL.
 2. DevTools -> Network -> filtrar `track-visit`: debe aparecer `OPTIONS 204` y `POST 201`.
 3. DevTools -> Application -> Session Storage: debe existir `pf_telemetry_session`.
 4. Abrir `/dashboard` con la cuenta administradora: la vista debe reflejarse al recargar.
+5. DevTools -> Network -> filtrar `rpc/get_portfolio_metrics`: debe aparecer un `POST` con `200` al abrir el panel. Es la funcion SQL expuesta por PostgREST, sin Edge Function de por medio.
+6. La tarjeta **Supabase database** debe mostrar cifras reales. Si dice *Database usage unavailable*, falta aplicar `supabase/functions.sql`.
 
 ## Accesibilidad y rendimiento
 
 - Imagenes servidas con `next/image`: optimizacion y lazy loading automaticos.
 - Tema claro/oscuro con `next-themes`, sin parpadeo al cargar.
 - Los enlaces de la barra de navegacion tienen `aria-label` y el boton de tema tiene nombre accesible.
-- Las animaciones decorativas usan keyframes de Tailwind (`animate-fade-in`).
-- Pendiente para el futuro: respetar `prefers-reduced-motion` cuando se agreguen animaciones nuevas.
+- Las animaciones decorativas usan keyframes de Tailwind (`animate-fade-in`), aplicadas por el componente `Reveal` cuando el bloque entra en pantalla.
+- **`prefers-reduced-motion` respetado**: con la preferencia activa se desactivan la moneda del hero, el fade-in, el zoom de las tarjetas, la transicion de la navbar, el giro de los iconos del tema, el parpadeo del cursor de Typed.js y las animaciones de los menus de Radix.
+- Contraste revisado con medicion automatica: todos los textos superan AA (4.5:1) en ambos temas.
 
 ## Contenido editable
 

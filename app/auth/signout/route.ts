@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-/** Cierra la sesión del administrador y vuelve al login. */
+/** Cierra la sesión del administrador y vuelve al portafolio. */
 export async function POST(request: Request) {
   const supabase = await createClient();
 
@@ -9,5 +9,5 @@ export async function POST(request: Request) {
     await supabase.auth.signOut();
   }
 
-  return NextResponse.redirect(new URL("/login", request.url), { status: 303 });
+  return NextResponse.redirect(new URL("/", request.url), { status: 303 });
 }

@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { PortfolioMetrics } from "@/lib/telemetry/types";
+import { BackToPortfolio } from "@/Components/dashboard/back-to-portfolio";
+import { DatabaseUsageCard } from "@/Components/dashboard/database-usage";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +37,7 @@ export default async function DashboardPage() {
 
   if (!supabase) {
     return (
-      <main className="mx-auto max-w-3xl p-8">
+      <main className="mx-auto max-w-3xl p-8 pb-24">
         <p className="text-sm text-red-400">
           Missing Supabase configuration. Set{" "}
           <code>NEXT_PUBLIC_SUPABASE_URL</code> and the publishable key.
@@ -56,7 +58,7 @@ export default async function DashboardPage() {
 
   if (error || !metrics) {
     return (
-      <main className="mx-auto max-w-3xl p-8">
+      <main className="mx-auto max-w-3xl p-8 pb-24">
         <h1 className="mb-2 text-2xl font-bold">Portfolio metrics</h1>
         <p className="text-sm text-red-400">
           Could not load metrics{error ? `: ${error.message}` : "."}
@@ -69,6 +71,7 @@ export default async function DashboardPage() {
             Sign out
           </button>
         </form>
+        <BackToPortfolio />
       </main>
     );
   }
@@ -76,7 +79,7 @@ export default async function DashboardPage() {
   const daily = metrics.daily ?? [];
 
   return (
-    <main className="mx-auto max-w-3xl p-8">
+    <main className="mx-auto max-w-3xl p-8 pb-24">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Portfolio metrics</h1>
@@ -105,6 +108,8 @@ export default async function DashboardPage() {
         />
       </div>
 
+      <DatabaseUsageCard usage={metrics.database_usage} />
+
       <section className="mt-8">
         <h2 className="mb-3 text-lg font-semibold">Last 7 days</h2>
         {daily.length === 0 ? (
@@ -130,6 +135,8 @@ export default async function DashboardPage() {
           </table>
         )}
       </section>
+
+      <BackToPortfolio />
     </main>
   );
 }
