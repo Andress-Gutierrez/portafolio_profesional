@@ -1,8 +1,11 @@
 -- ============================================================================
 -- portafolio_profesional · Fase 1.6a — uso de la base en el dashboard
 -- ============================================================================
--- Copia versionada de la función que alimenta /dashboard. No se ejecuta desde
+-- Copia versionada de la FUNCIÓN QUE ABRE EL PANEL, no un respaldo de toda la
+-- base. Contiene el cambio pendiente (renombrar + envolver) y, una vez
+-- ejecutado, queda como registro de lo que hay en la base. No se ejecuta desde
 -- el repo: se pega completo en Supabase → SQL Editor → New query → Run.
+-- Los comentarios con `--` son para humanos; PostgreSQL los ignora.
 --
 -- Estrategia: la función original NO se reescribe. Se renombra a
 -- get_portfolio_metrics_core() y se crea un envoltorio con el mismo nombre que
@@ -59,6 +62,11 @@ $fn$;
 -- 3) Permisos: solo usuarios autenticados, nunca anónimos --------------------
 revoke all on function public.get_portfolio_metrics() from public, anon;
 grant execute on function public.get_portfolio_metrics() to authenticated;
+
+-- La función original queda como detalle interno: el envoltorio la invoca como
+-- su dueño, así que no necesita ser llamable por nadie más. Sin esto, PostgREST
+-- también la expondría como /rest/v1/rpc/get_portfolio_metrics_core.
+revoke all on function public.get_portfolio_metrics_core() from public, anon, authenticated;
 
 -- 4) Refrescar la caché de esquema de la Data API ---------------------------
 notify pgrst, 'reload schema';
