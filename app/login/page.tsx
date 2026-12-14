@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { LoginForm } from "@/Components/auth/login-form";
+import { BackToPortfolio } from "@/Components/dashboard/back-to-portfolio";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export default async function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
+    <main className="flex min-h-screen items-center justify-center p-6 pb-24">
       <div className="w-full max-w-sm rounded-xl border border-gray-300 dark:border-gray-400 p-8">
         <h1 className="mb-1 text-xl font-bold">Private dashboard</h1>
         <p className="mb-6 text-sm text-gray-600 dark:text-gray-400">
@@ -34,6 +35,7 @@ export default async function LoginPage() {
           </p>
         )}
       </div>
+      <BackToPortfolio />
     </main>
   );
 }
