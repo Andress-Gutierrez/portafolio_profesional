@@ -7,6 +7,11 @@
 -- el repo: se pega completo en Supabase → SQL Editor → New query → Run.
 -- Los comentarios con `--` son para humanos; PostgreSQL los ignora.
 --
+-- ⚠️ SUPERADO EN PARTE POR `supabase/session-timeout.sql` (Fase 1.6b): ese
+-- archivo reescribe get_portfolio_metrics() para añadir la caducidad por
+-- inactividad. Este se conserva porque es el que documenta el renombrado
+-- original a get_portfolio_metrics_core().
+--
 -- Estrategia: la función original NO se reescribe. Se renombra a
 -- get_portfolio_metrics_core() y se crea un envoltorio con el mismo nombre que
 -- la llama y le añade el bloque `database_usage`. Así la validación del UUID

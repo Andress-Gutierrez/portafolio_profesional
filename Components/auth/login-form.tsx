@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { startAdminSession } from "@/app/actions/admin-session";
 
 export function LoginForm() {
   const router = useRouter();
@@ -32,6 +33,14 @@ export function LoginForm() {
 
     if (signInError) {
       setError("Invalid email or password.");
+      return;
+    }
+
+    // Sin esto, la ventana de 30 minutos no arranca y el panel rebotaría.
+    const started = await startAdminSession();
+    if (!started.ok) {
+      await supabase.auth.signOut();
+      setError("Could not start the admin session. Sign in again.");
       return;
     }
 
