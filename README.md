@@ -97,6 +97,7 @@ portafolio_profesional/
 │   ├── auth/
 │   │   └── login-form.tsx     # Formulario de correo y contrasena
 │   ├── dashboard/
+│   │   ├── activity-ping.tsx      # Avisa de actividad humana (mount + gestos)
 │   │   ├── back-to-portfolio.tsx  # Enlace flotante de regreso al portafolio
 │   │   ├── database-usage.tsx     # Tarjeta de uso de PostgreSQL (Server Component)
 │   │   └── usage-bar.tsx          # Barra de uso con tooltip accesible
@@ -125,7 +126,8 @@ portafolio_profesional/
 │   ├── cv/                    # CVs descargables
 │   └── images...              # Imagenes del sitio (incluye profile.webp)
 ├── supabase/
-│   └── functions.sql          # DDL versionado de las funciones SQL (se aplica una vez)
+│   ├── functions.sql          # Renombrado a _core y envoltorio de get_portfolio_metrics
+│   └── session-timeout.sql    # Tabla admin_activity + caducidad de 30 min (1.6b)
 ├── types/
 │   └── globals.d.ts           # Tipos globales (import de CSS)
 ├── .env.example               # Plantilla de variables de entorno (versionada)
@@ -431,6 +433,25 @@ No se guardan nombres, correos, IPs ni parametros de URL.
 - **Sign out** cierra la sesion y regresa a `/`; volver a entrar a `/dashboard` exige iniciar sesion otra vez.
 - Las claves privadas viven solo en Supabase: en Vercel y en local unicamente la clave publicable.
 
+**Caducidad de la sesion del panel (30 minutos)**
+
+La sesion de administrador vence tras **30 minutos sin actividad humana**. El reloj vive en PostgreSQL: el navegador no decide nada.
+
+| Pieza | Que hace |
+| --- | --- |
+| Tabla `admin_activity` | `session_id` (claim del JWT), `created_at` y `last_seen_at`. RLS activo **sin politicas**: solo entran las funciones |
+| `start_admin_session()` | La llama el login. Solo crea la fila si `auth.users.last_sign_in_at` es de hace menos de 2 min, asi que un refresco de token no sirve |
+| `touch_admin_activity()` | Renueva `last_seen_at` con gestos reales. **No revive** una sesion vencida |
+| `assert_admin_session()` | Interna. Compara `now() - last_seen_at` con el intervalo de 30 minutos |
+| `get_portfolio_metrics()` | Aplica la ventana ademas de la autorizacion; si vencio responde `401 admin_session_expired` |
+
+- El plazo es por **`session_id`**, no por usuario: dos pestanas con la misma sesion comparten ventana.
+- **Que renueva:** abrir o recargar el panel (ping al montar) y gestos (clic, tecla), con un tope de un envio por minuto.
+- **Que NO renueva:** el refresco automatico del token en el middleware, `router.refresh()`, los temporizadores y cualquier peticion automatica. Por eso el auto-refresco del panel (backlog) no debe llamar a `touch_admin_activity()`.
+- Al vencer, `/dashboard` redirige a `/login?expired=1` y el login muestra el aviso. Al entrar de nuevo, Supabase emite un `session_id` nuevo y arranca otra ventana.
+- El historico de sesiones **no se poda** (una fila por login).
+- Se aplica con [`supabase/session-timeout.sql`](./supabase/session-timeout.sql) en el SQL Editor. El plazo se cambia en un solo sitio: la constante de `assert_admin_session()`.
+
 **Limitaciones conocidas**
 
 - Solo cuenta el **alias de produccion** (`portafolio-profesional-e3ii.vercel.app`). La URL inmutable del deployment (con hash) y los previews no registran vistas.
@@ -446,6 +467,7 @@ No se guardan nombres, correos, IPs ni parametros de URL.
 4. Abrir `/dashboard` con la cuenta administradora: la vista debe reflejarse al recargar.
 5. DevTools -> Network -> filtrar `rpc/get_portfolio_metrics`: debe aparecer un `POST` con `200` al abrir el panel. Es la funcion SQL expuesta por PostgREST, sin Edge Function de por medio.
 6. La tarjeta **Supabase database** debe mostrar cifras reales. Si dice *Database usage unavailable*, falta aplicar `supabase/functions.sql`.
+7. Para simular el vencimiento de la sesion: en el SQL Editor ejecutar `update public.admin_activity set last_seen_at = now() - interval '31 minutes';` y recargar `/dashboard`. Debe redirigir a `/login?expired=1` con el aviso.
 
 ## Accesibilidad y rendimiento
 

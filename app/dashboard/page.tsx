@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { PortfolioMetrics } from "@/lib/telemetry/types";
+import { ActivityPing } from "@/Components/dashboard/activity-ping";
 import { BackToPortfolio } from "@/Components/dashboard/back-to-portfolio";
 import { DatabaseUsageCard } from "@/Components/dashboard/database-usage";
 
@@ -54,6 +55,17 @@ export default async function DashboardPage() {
   if (!user) redirect("/login");
 
   const { data, error } = await supabase.rpc("get_portfolio_metrics");
+
+  // La RPC también aplica la caducidad de 30 min: si la sesión venció, aquí se
+  // detecta y se manda al login en lugar de mostrar el error crudo.
+  if (
+    error &&
+    (error.message?.includes("admin_session_expired") ||
+      error.code === "PT401")
+  ) {
+    redirect("/login?expired=1");
+  }
+
   const metrics = (data ?? null) as PortfolioMetrics | null;
 
   if (error || !metrics) {
@@ -136,6 +148,7 @@ export default async function DashboardPage() {
         )}
       </section>
 
+      <ActivityPing />
       <BackToPortfolio />
     </main>
   );
